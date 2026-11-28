@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los Santos Atelier - open-source GTA V mods</title>
+<meta name="description" content="Single-player GTA V mods built by one player and Claude: traffic, transit, police, courts, weather, crashes. Source, tests and releases on GitHub.">
+<meta property="og:image" content="media/banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#0B1220; --deep:#070C16; --ice:#E8F1FF; --mute:rgba(232,241,255,.64); --line:rgba(232,241,255,.12); --amber:#FFC24D; }
+  * { box-sizing:border-box; margin:0; }
+  html { background:var(--navy); color:var(--ice); font:400 17px/1.6 'Instrument Sans', system-ui, sans-serif; scroll-behavior:smooth; }
+  a { color:inherit; }
+  a:focus-visible, button:focus-visible, g.st:focus-visible { outline:2px solid var(--amber); outline-offset:3px; }
+  header { padding:48px clamp(20px,5vw,72px) 0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; align-items:end; }
+  h1 { font:900 clamp(56px,9vw,128px)/.86 'Big Shoulders Display'; text-transform:uppercase; letter-spacing:-.005em; }
+  .lede { max-width:46ch; color:var(--mute); font-size:18px; }
+  .lede b { color:var(--ice); font-weight:600; }
+  .map { padding:8px clamp(8px,3vw,48px) 0; }
+  svg#net { width:100%; height:auto; display:block; }
+  svg#net text { font-family:'Big Shoulders Display'; font-weight:800; font-size:17px; fill:var(--ice); letter-spacing:.01em; }
+  svg#net .lbl { fill:var(--mute); font-family:'Instrument Sans'; font-weight:600; font-size:13px; }
+  g.st { cursor:pointer; }
+  g.st:hover circle.dot, g.st.on circle.dot { r:11; }
+  g.st:hover text, g.st.on text { fill:var(--amber); }
+  .bus { fill:none; stroke:var(--amber); stroke-width:1.6; stroke-dasharray:2 6; stroke-linecap:round; opacity:.55; }
+  .bus.on { opacity:1; stroke-width:2.4; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px 28px; padding:14px clamp(20px,5vw,72px) 0; color:var(--mute); font-size:15px; }
+  .legend span { display:inline-flex; align-items:center; gap:10px; }
+  .legend i { width:28px; height:6px; border-radius:3px; display:inline-block; }
+  .legend .b { width:28px; border-top:2px dotted var(--amber); height:0; }
+  main { padding:72px clamp(20px,5vw,72px) 40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr)); gap:56px 72px; }
+  section.lineblk h2 { font:800 38px/1 'Big Shoulders Display'; text-transform:uppercase; display:flex; align-items:center; gap:14px; }
+  section.lineblk h2 i { width:16px; height:16px; border-radius:50%; background:var(--c); box-shadow:0 0 0 5px var(--navy), 0 0 0 9px var(--c); margin-left:4px; }
+  section.lineblk > p { color:var(--mute); margin:10px 0 18px; max-width:52ch; }
+  ol { list-style:none; padding:0; position:relative; }
+  ol::before { content:''; position:absolute; left:11px; top:14px; bottom:14px; width:6px; border-radius:3px; background:var(--c); }
+  li { position:relative; padding:10px 0 18px 46px; scroll-margin-top:24px; }
+  li::before { content:''; position:absolute; left:4px; top:16px; width:20px; height:20px; border-radius:50%; background:var(--navy); border:4px solid var(--c); }
+  li:target::before, li.on::before { background:var(--amber); border-color:var(--amber); }
+  li h3 { font:800 25px/1.1 'Big Shoulders Display'; letter-spacing:.01em; }
+  li p { color:var(--mute); margin-top:4px; max-width:60ch; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:8px; font-size:15px; }
+  .meta a { font-weight:600; text-decoration-thickness:1px; text-underline-offset:3px; }
+  .pill { color:var(--deep); background:var(--s); border-radius:4px; padding:0 8px; font-size:13px; font-weight:600; line-height:22px; }
+  .story { padding:24px clamp(20px,5vw,72px) 72px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:24px 72px; border-top:1px solid var(--line); }
+  .story h2 { font:900 clamp(40px,5vw,64px)/.95 'Big Shoulders Display'; text-transform:uppercase; padding-top:48px; }
+  .story div { padding-top:52px; max-width:68ch; }
+  .story p, .story ul { margin-bottom:16px; color:var(--mute); }
+  .story b { color:var(--ice); }
+  .story li { padding:2px 0 2px 4px; margin-left:20px; list-style:disc; }
+  .story li::before { content:none; }
+  .story code { font-size:.92em; color:var(--ice); }
+  footer { padding:28px clamp(20px,5vw,72px) 48px; color:var(--mute); font-size:14px; border-top:1px solid var(--line); }
+  @media (max-width:760px) { .story { grid-template-columns:1fr; } .story div, .story h2 { padding-top:16px; } svg#net text { font-size:22px; } }
+  @media (prefers-reduced-motion:no-preference) {
+    .draw { stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw 1.6s cubic-bezier(.6,0,.2,1) forwards; animation-delay:var(--d); }
+    @keyframes draw { to { stroke-dashoffset:0; } }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Los Santos<br>Atelier</h1>
+  <p class="lede" id="lede"></p>
+</header>
+<div class="map"><svg id="net" viewBox="0 0 1200 580" role="img" aria-label="Network map of the mods: one coloured line per category, one station per mod, dotted links where mods share data"></svg></div>
+<div class="legend" id="legend"></div>
+<main id="dir"></main>
+<section class="story" id="story"><h2>How this was built</h2><div><p>Every mod here comes from one player working with Claude (Anthropic) in Claude Code, between November 9 and November 28, 2026. The work split the same way every time.</p>
+<p><b>The project owner</b> came up with each mod and decided what it should feel like. They set the rules the whole set follows: nothing a mod creates may kill the player, and restrictions apply to NPCs only. They played every build on a mid-range laptop with integrated graphics, so every feature had to fit a small frame budget. They also sent designs back when the game proved them wrong. For example, the first Tow V controls were a key chord and then a double horn press, and the double press fired twice in the first test. The owner asked for two separate one-button controls that also work on a gamepad, and that is what shipped.</p>
+<p><b>Claude</b> wrote the code, the test benches and the documentation. Where the game's behaviour was not documented, Claude measured it. LiDAR V timed shape tests inside the running game before choosing its design. Rage Bridge V reimplements the public plugin API of RAGE Plugin Hook and LSPDFR from the calls existing plugins make, without copying their code. Each mod keeps its game logic in a pure <code>*Rules.cs</code> file, and a console bench tests that file without the game, so a build fails unless every check passes and the compiler reports zero warnings.</p>
+<p><b>This publication was Claude's work too.</b> Claude did the following, under the owner's brief:</p>
+<ul><li>Audited about thirty project folders and found the current source of each mod by matching its compiled DLL, hash for hash, against the copy installed in the game.</li><li>Translated the code comments and all in-game text from French to English with a tool that rejects any translation that alters a format placeholder.</li><li>Rebuilt every mod from scratch, warnings treated as errors, and ran its tests.</li><li>Read each mod's game log to state its real status, and scanned each repository for private data and game files before pushing.</li><li>Generated the banners, READMEs and release zips from facts it had checked against the code.</li></ul>
+<p>Claude Opus led the work and Claude Sonnet agents prepared the individual mods.</p>
+<p><b>What is not here.</b> Some projects stayed private on purpose. An asset pipeline built with another AI tool is not part of this set. Neither is a car pack modelled on a real content creator's vehicles, nor the configuration of a third-party vehicle-logo pack. Nothing here contains Rockstar's files.</p>
+<p><b>Read the status badges.</b> Some mods were played for days. Others ran only once, and a few have never been played. Each README says which, and quotes the evidence from the mod's own log.</p></div></section>
+<footer>An independent, non-commercial fan project, not affiliated with Rockstar Games or Take-Two Interactive. <i>Grand Theft Auto</i> and <i>GTA V</i> are trademarks of Take-Two Interactive. No repository contains game files. Code under the MIT License. Single-player only: never use script mods in GTA Online.</footer>
+<script>
+const D = {"mods": [{"name": "City Works LS", "repo": "GTA-CITY-WORKS", "cat": "city", "tag": "Road works, modular buildings and storm-killed traffic signals that change Los Santos over time", "status": "loaded", "tests": 69, "summary": "Streets of Los Santos stop being frozen: StreetsLA, LADWP and Caltrans crews open and close work sites at real-world hours, container-module apartment blocks rise on vacant lots over a few game weeks, and thunderstorms knock out traffic signals until a police officer and a repair crew arrive. Nothing restricts the player; closures only re-route NPC traffic.", "pages": null}, {"name": "Crash Evolution V", "repo": "GTA-CRASH-EVOLUTION", "cat": "driving", "tag": "Every real crash swaps your car for the next one in an 18-tier chain.", "status": "field-tested", "tests": 30, "summary": "Each time you hit something hard while driving, your car is replaced on the spot by the next model of the chain, from a rusty Emperor up to a Deluxo. Progress is saved between sessions, and a glass-style HUD shows your tier and the next car. The mod is always off when the game starts and pauses itself during missions.", "pages": null}, {"name": "Dense Traffic LS", "repo": "GTA-DENSE-TRAFFIC", "cat": "city", "tag": "Real extra cars beyond the engine traffic cap, following clock, district and rain.", "status": "loaded", "tests": 45, "summary": "The streets of Los Santos carry more traffic than the engine normally allows: rush hour fills the avenues, 3 a.m. is nearly empty, freeways stay busy and trucks own them at night. The extra cars are real ambient traffic that other mods treat like any car.", "pages": null}, {"name": "Flying Car V", "repo": "GTA-FLYING-CAR", "cat": "driving", "tag": "Any land vehicle becomes an eVTOL, sized from its real mass and dimensions", "status": "field-tested", "tests": 33, "summary": "Press a key at the wheel of a stopped car and four ducted coaxial pods unfold from the body. You climb, hover and fly it with an assisted flight law that holds position and altitude when you let go, or switch to a manual law with no protection. The kit is sized for each vehicle, so a 1.5 t sedan becomes a ~3.4 t craft with about 6 minutes of hover on a real battery model.", "pages": null}, {"name": "Human Traffic AI", "repo": "GTA-HUMAN-TRAFFIC-AI", "cat": "city", "tag": "60 driver personalities, self-starting street scenes, real speed limits and police stops", "status": "field-tested", "tests": 14, "summary": "Ambient NPC drivers get a personality, a mood and their own pace. They honk, flash indicators, brake briefly and answer each other without the player provoking anything. They follow the posted limit of the road they are on, make way for sirens, and the police occasionally pull over a speeding or drunk driver. A small sign near the minimap shows the limit and your speed.", "pages": null}, {"name": "Justice LS", "repo": "GTA-JUSTICE-LS", "cat": "law", "tag": "Arrests become persistent court cases, prison buses and courthouse protests", "status": "loaded", "tests": 72, "summary": "Every arrest in Los Santos becomes a case that moves through California-style hearings, trial, sentencing and prison on the game clock, whether you are watching or not. If you escape the police an arrest warrant stays on file and patrols can recognize you; if you are arrested you get a court date to keep. Big trials draw press, police lines and protests to the courthouse steps.", "pages": null}, {"name": "Living Interiors", "repo": "GTA-LIVING-INTERIORS", "cat": "city", "tag": "Bars, offices and clinics fill with staff and customers by hour; building doors open", "status": "loaded", "tests": 3136, "summary": "Every interior you walk into is surveyed and filled with staff and customers who follow the hour and the day of the week, then pay and leave. Pull a weapon and people panic, someone calls 911, and an entry team has to reach the door and clear the rooms. Residential and office facades also become doors you open with E.", "pages": null}, {"name": "Living Los Santos", "repo": "GTA-LIVING-LOS-SANTOS", "cat": "city", "tag": "Pedestrians keep a daily rhythm, remember your face, film accidents and help the injured", "status": "field-tested", "tests": 24, "summary": "Pedestrians around you live their day: commuters hurry at rush hour, people stop to chat at lunch, drunks stagger home late at night and everyone runs for cover in the rain. The street also reacts to you: witnesses may recognise you later and call the police, onlookers film crashes and fires, and a passer-by comes to your aid when you are down.", "pages": null}, {"name": "Road Law LS", "repo": "GTA-ROAD-LAW", "cat": "law", "tag": "Speeding, red lights and wrong-way driving get you cited by patrols and cameras", "status": "field-tested", "tests": 110, "summary": "Drive like in California and the law answers: a patrol that sees you speeding, running a red light or going the wrong way may pull you over, and speed and red-light cameras flash you and mail a notice to your phone. Fines are debited from your Maze Bank balance and DMV points can suspend your licence.", "pages": null}, {"name": "Tactical Pursuit", "repo": "GTA-TACTICAL-PURSUIT", "cat": "law", "tag": "Police must see or hear you: lose them and they search where they think you are.", "status": "field-tested", "tests": 63, "summary": "The police stop knowing where you are by magic. Officers have to see you (field of view, distance, night, headlights, fog, crouching) or hear you, and once contact is lost they search around your last known position with patrols, spike-strip roadblocks and K9 teams. They build a description of your car and clothes from officers, cameras and witnesses, so changing cars or outfits unseen lets you disappear.", "pages": null}, {"name": "Tow V", "repo": "GTA-TOW", "cat": "driving", "tag": "Tow any vehicle behind yours on a ball-joint bar: one button to hitch, one to unhitch.", "status": "loaded", "tests": 14, "summary": "Stop with another vehicle behind you, press the hitch control and it is hooked to your rear by a physical bar: it rolls on its own wheels and swings in corners like a trailer. Press the unhitch control while stopped to let it go. Works with cars, bikes, trucks and wrecks, even in chains.", "pages": null}, {"name": "Transit LS", "repo": "GTA-TRANSIT-LS", "cat": "city", "tag": "Drive or ride LS Transit and Dashound buses between the 49 shelters the game places", "status": "loaded", "tests": 239, "summary": "Get into a bus, start a shift on one of four city lines or the Dashound coach, and stop beside real bus shelters, open the doors, let riders off and on and leave on time to earn an hourly wage. Or walk to a shelter, wait, and a real bus with an AI driver comes to pick you up.", "pages": null}, {"name": "LiDAR V", "repo": "GTA-LIDAR", "cat": "workshop", "tag": "Seven real LiDAR sensors simulated shot by shot, rendered live in Direct3D 11, recorded as PCD/PLY/TUM.", "status": "field-tested", "tests": 63, "summary": "Seven real LiDAR sensors simulated shot by shot, rendered live in Direct3D 11, recorded as PCD/PLY/TUM.", "pages": "https://martzloffeyden-hub.github.io/GTA-LIDAR/"}], "links": [["GTA-LIVING-INTERIORS", "GTA-DENSE-TRAFFIC", "LivingInteriors.Inside"], ["GTA-TACTICAL-PURSUIT", "GTA-LIVING-INTERIORS", "TacticalPursuit.Phase"], ["GTA-TACTICAL-PURSUIT", "GTA-LIVING-INTERIORS", "TacticalPursuit.Lkp"], ["GTA-TACTICAL-PURSUIT", "GTA-ROAD-LAW", "TacticalPursuit.Phase"], ["GTA-CITY-WORKS", "GTA-ROAD-LAW", "CityWorks.DeadSignals"], ["GTA-JUSTICE-LS", "GTA-ROAD-LAW", "Justice.Warrant"], ["GTA-LIVING-INTERIORS", "GTA-TACTICAL-PURSUIT", "LivingInteriors.Tip"], ["GTA-LIVING-INTERIORS", "GTA-TACTICAL-PURSUIT", "LivingInteriors.Crowd"]], "cats": [["city", "City life", "#00D2E6", "The streets, the traffic and the people who use them."], ["law", "Law & order", "#8EA8FF", "Police, courts and the rules of the road, played from both sides."], ["spectacle", "Spectacle", "#FF7A45", "Fire, weather and chaos, staged for the camera and never fatal to you."], ["driving", "Driving", "#FFC24D", "What happens to cars: crashes, breakdowns, towing, and flight."], ["workshop", "Workshop", "#7CFFB2", "Tools for the modder: profiles, UI kit, engine settings."]]};
+const GH = 'https://github.com/martzloffeyden-hub/';
+const ST = {'field-tested':['Field-tested','#7CFFB2'], loaded:['Loaded in game','#FFC24D'], untested:['Experimental','#FF7A45']};
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('net');
+const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+const cats = D.cats.filter(c => D.mods.some(m => m.cat === c[0]));
+const field = D.mods.filter(m => m.status === 'field-tested').length;
+document.getElementById('lede').innerHTML = `<b>${D.mods.length} single-player mods for GTA V</b>, built by one player and Claude. Each line is a family, each station a mod with its own source, tests and release. Dotted links show where mods share live data. ${field} of them are field-tested in a real game.`;
+// lines: horizontal run, 45 degree bend, horizontal run; bends staggered so lines cross like a real network
+const pos = {};
+cats.forEach(([key, label, col], i) => {
+  const y1 = 110 + i * 104, y2 = 110 + ((i + 2) % cats.length) * 104;
+  const bx = 330 + i * 70, dy = y2 - y1, ex = bx + Math.abs(dy);
+  const d = `M60 ${y1} H${bx} L${ex} ${y2} H1150`;
+  const path = mk('path', {d, fill:'none', stroke:col, 'stroke-width':9, 'stroke-linecap':'round', 'stroke-linejoin':'round', class:'draw'});
+  const len = path.getTotalLength();
+  path.style.setProperty('--len', len); path.style.setProperty('--d', (i * 0.12) + 's');
+  mk('text', {x:60, y:y1 - 20, class:'lbl'}).textContent = label;
+  // stations evenly spaced in x, staggered per line so labels of crossing lines do not collide
+  const yAt = x => x <= bx ? y1 : x >= ex ? y2 : y1 + Math.sign(dy) * (x - bx);
+  const ms = D.mods.filter(m => m.cat === key);
+  ms.forEach((m, k) => { const x = 140 + (k + 0.5) * (960 / ms.length) + i * 24; pos[m.repo] = {x, y:yAt(x), col, m}; });
+});
+const busG = mk('g', {});
+D.links.forEach(([a, b, key]) => {
+  const A = pos[a], B = pos[b]; if (!A || !B) return;
+  const mx = (A.x + B.x) / 2, my = Math.min(A.y, B.y) - 40 - Math.abs(A.x - B.x) * 0.08;
+  const e = mk('path', {d:`M${A.x} ${A.y} Q${mx} ${my} ${B.x} ${B.y}`, class:'bus', 'data-a':a, 'data-b':b}, busG);
+  mk('title', {}, e).textContent = `${A.m.name} > ${B.m.name}: ${key}`;
+});
+Object.entries(pos).forEach(([repo, P], n) => {
+  const g = mk('g', {class:'st', tabindex:0, role:'link', 'aria-label':`${P.m.name}: ${P.m.tag}`, 'data-r':repo});
+  mk('circle', {class:'dot', cx:P.x, cy:P.y, r:9, fill:'#0B1220', stroke: P.m.status === 'field-tested' ? '#E8F1FF' : P.col, 'stroke-width':4}, g);
+  const t = mk('text', {x:P.x + 8, y:P.y - 16, transform:`rotate(-38 ${P.x + 8} ${P.y - 16})`}, g); t.textContent = P.m.name;
+  const go = () => { location.hash = repo; light(repo); };
+  g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  g.addEventListener('mouseenter', () => light(repo)); g.addEventListener('focus', () => light(repo));
+});
+function light(repo) {
+  document.querySelectorAll('.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll(`g.st[data-r="${repo}"], li[id="${repo}"]`).forEach(e => e.classList.add('on'));
+  document.querySelectorAll(`.bus[data-a="${repo}"], .bus[data-b="${repo}"]`).forEach(e => e.classList.add('on'));
+}
+const lg = document.getElementById('legend');
+cats.forEach(([, label, col]) => lg.insertAdjacentHTML('beforeend', `<span><i style="background:${col}"></i>${label}</span>`));
+lg.insertAdjacentHTML('beforeend', '<span><i class="b"></i>Shared live data</span><span><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="#0B1220" stroke="#E8F1FF" stroke-width="3"/></svg>White ring: field-tested</span>');
+const dir = document.getElementById('dir');
+cats.forEach(([key, label, col, blurb]) => {
+  const items = D.mods.filter(m => m.cat === key).map(m => {
+    const [st, sc] = ST[m.status];
+    const extra = m.pages ? ` <a href="${m.pages}">Live viewer</a>` : '';
+    return `<li id="${m.repo}"><h3>${m.name}</h3><p>${m.summary}</p><div class="meta"><span class="pill" style="--s:${sc}">${st}</span>${m.tests ? `<span>${m.tests.toLocaleString('en')} automated checks</span>` : ''}<a href="${GH}${m.repo}/releases/latest">Download</a><a href="${GH}${m.repo}">Source</a>${extra}</div></li>`;
+  }).join('');
+  dir.insertAdjacentHTML('beforeend', `<section class="lineblk" style="--c:${col}"><h2><i></i>${label}</h2><p>${blurb}</p><ol>${items}</ol></section>`);
+});
+if (location.hash) light(location.hash.slice(1));
+</script>
+</body>
+</html>
