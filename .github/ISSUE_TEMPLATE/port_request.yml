@@ -1,0 +1,37 @@
+name: Port request
+description: You play GTA V Enhanced and want a mod ported first. No code needed.
+title: "[Port request] <mod name>"
+labels: ["port-request"]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Which mod
+      placeholder: "Transit LS"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Your GTA5_Enhanced.exe version
+      description: Right-click GTA5_Enhanced.exe > Properties > Details > File version.
+      placeholder: "1.0.xxx.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: shvdn
+    attributes:
+      label: Do you already run ScriptHookV + ScriptHookVDotNet Enhanced?
+      options:
+        - Yes, other script mods already work in my Enhanced game
+        - Installed, but nothing works yet
+        - Not installed yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing
+      options:
+        - label: When a build is ready, I will run the ten-minute test and send an Enhanced port report
+          required: true

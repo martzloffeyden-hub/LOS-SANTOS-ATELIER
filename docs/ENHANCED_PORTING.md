@@ -146,6 +146,6 @@ APIs that differ, selected by #if SHVDN_ENHANCED. Do not edit Compat.cs.
   We will merge it, release it as `vX.Y.0-enhanced`, and credit you.
 - **It does not build or crashes:** open the [report form](https://github.com/martzloffeyden-hub/LOS-SANTOS-ATELIER/issues/new?template=enhanced_report.yml) anyway.
   A failing log tells us exactly which API to fix next.
-- **Not comfortable with code?** Just test: say which mod you want in the report form and that mod gets ported first.
+- **Not comfortable with code?** Just test: open a [Port request](https://github.com/martzloffeyden-hub/LOS-SANTOS-ATELIER/issues/new?template=port_request.yml) and that mod gets ported first.
 
 Thank you for testing. Every Enhanced port so far depends on someone like you.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug in a specific mod (Legacy)
+    url: https://github.com/martzloffeyden-hub/LOS-SANTOS-ATELIER#the-mods
+    about: Open the bug report form in that mod's own repository (links in the catalogue).
+  - name: GTA V Enhanced porting guide
+    url: https://github.com/martzloffeyden-hub/LOS-SANTOS-ATELIER/blob/main/docs/ENHANCED_PORTING.md
+    about: The fix, the ten-minute test and the AI prompt.

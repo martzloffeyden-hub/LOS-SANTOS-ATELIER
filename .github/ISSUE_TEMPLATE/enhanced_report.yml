@@ -1,12 +1,25 @@
 name: Enhanced port report
-description: You built or ran an Atelier mod on GTA V Enhanced - tell us what happened, good or bad.
+description: You built or ran an Atelier mod on GTA V Enhanced. The diagnostic is required - it takes one minute.
 title: "[Enhanced] <mod name>: "
 labels: ["enhanced"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you. Even "it loads and nothing happens" is useful. Guide: docs/ENHANCED_PORTING.md
+        Thank you for testing. Guide: docs/ENHANCED_PORTING.md. Just want a mod ported? Use the "Port request" form instead.
+
+        **Without the diagnostic below we cannot see your setup, so the report cannot be investigated.**
+        Open PowerShell, paste this block (fix the first line if your game is elsewhere), press Enter. It copies your versions,
+        your installed scripts and the recent logs to the clipboard. Nothing is uploaded anywhere.
+        ```powershell
+        $g = 'C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V Enhanced'   # <- change to YOUR GTA V folder
+        $ver = { param($f) $p = Join-Path $g $f; if (Test-Path $p) { "$f " + (Get-Item $p).VersionInfo.FileVersion } else { "$f missing" } }
+        $out = @('GTA5_Enhanced.exe', 'GTA5.exe', 'ScriptHookV.dll', 'ScriptHookVDotNet3.dll', 'ScriptHookVDotNet.asi' | ForEach-Object { & $ver $_ })
+        $out += '--- scripts folder:'; $out += Get-ChildItem (Join-Path $g 'scripts') -Name -ErrorAction SilentlyContinue
+        $logs = @(Get-ChildItem (Join-Path $g 'scripts') -Filter *.log -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-2) }) + @(Get-Item (Join-Path $g 'ScriptHookVDotNet.log') -ErrorAction SilentlyContinue)
+        foreach ($f in $logs) { $out += "--- $($f.Name) (last 60 lines):"; $out += Get-Content $f.FullName -Tail 60 }
+        $out | Set-Clipboard; "Copied $($out.Count) lines: paste them in the Diagnostic field."
+        ```
   - type: input
     id: mod
     attributes:
@@ -24,25 +37,35 @@ body:
         - Loads but does nothing
         - Does not load / exception
         - Does not compile for Enhanced
-        - I have not tried yet - please port this mod first
     validations:
       required: true
-  - type: input
-    id: stack
+  - type: dropdown
+    id: build
     attributes:
-      label: Game build, ScriptHookV and ScriptHookVDotNet Enhanced versions
-      placeholder: "GTA V Enhanced 1.0.xxxx, SHV Enhanced x.y, SHVDN Enhanced 3.9.0"
+      label: How you built it
+      options:
+        - Unchanged source, compiled against SHVDN Enhanced
+        - Ported with Compat.cs by hand
+        - Ported with Compat.cs using the AI prompt
+        - A build someone sent me
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
       label: What you did and what you saw
-      description: Controls you pressed, what happened, FPS before/after.
+      description: Name the feature or key you tried. Include FPS before and after if you noticed a difference.
+      placeholder: "Pressed X next to a car at a stop: nothing happened. FPS 60 before, 58 after."
+    validations:
+      required: true
   - type: textarea
-    id: log
+    id: diagnostic
     attributes:
-      label: Logs
-      description: The mod's own log and the end of ScriptHookVDotNet.log (or the compiler output).
+      label: Diagnostic
+      description: Paste the full output of the PowerShell block above (Ctrl+V). If it did not compile, paste the compiler output instead.
       render: text
+    validations:
+      required: true
   - type: textarea
     id: diff
     attributes:
@@ -54,5 +77,7 @@ body:
     attributes:
       label: Checks
       options:
+        - label: I pasted the full diagnostic (or the full compiler output) above
+          required: true
         - label: Story mode only (script mods must never be used in GTA Online)
           required: true
