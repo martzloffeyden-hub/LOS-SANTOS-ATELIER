@@ -101,8 +101,21 @@ cats.forEach(([key, label, col], i) => {
   // stations evenly spaced in x, staggered per line so labels of crossing lines do not collide
   const yAt = x => x <= bx ? y1 : x >= ex ? y2 : y1 + Math.sign(dy) * (x - bx);
   const ms = D.mods.filter(m => m.cat === key);
-  ms.forEach((m, k) => { const x = 140 + (k + 0.5) * (960 / ms.length) + i * 24; pos[m.repo] = {x, y:yAt(x), col, m}; });
+  ms.forEach((m, k) => { const x = 140 + (k + 0.5) * (960 / ms.length) + i * 24; pos[m.repo] = {x, y:yAt(x), col, m, f:yAt}; });
 });
+// push apart stations that sit on top of each other where lines cross
+const P = Object.values(pos);
+for (let it = 0, moved = true; moved && it < 40; it++) {
+  moved = false;
+  for (const a of P) for (const b of P) {
+    if (a === b || b.x < a.x) continue;
+    // labels run at -38deg: compare distance across and along that direction (label width ~8.2px per char)
+    const dx = b.x - a.x, dy = b.y - a.y, along = dx * 0.788 - dy * 0.616, across = dx * 0.616 + dy * 0.788;
+    const clash = Math.hypot(dx, dy) < 30 || (Math.abs(across) < 22 && along < a.m.name.length * 8.2 + 14);
+    if (!clash) continue;
+    b.x = Math.min(1135, b.x + 26); b.y = b.f(b.x); moved = true;
+  }
+}
 const busG = mk('g', {});
 D.links.forEach(([a, b, key]) => {
   const A = pos[a], B = pos[b]; if (!A || !B) return;
