@@ -1,0 +1,58 @@
+name: Enhanced port report
+description: You built or ran an Atelier mod on GTA V Enhanced - tell us what happened, good or bad.
+title: "[Enhanced] <mod name>: "
+labels: ["enhanced"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Even "it loads and nothing happens" is useful. Guide: docs/ENHANCED_PORTING.md
+  - type: input
+    id: mod
+    attributes:
+      label: Mod
+      placeholder: "Tow V"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works as described in the README
+        - Partly works (details below)
+        - Loads but does nothing
+        - Does not load / exception
+        - Does not compile for Enhanced
+        - I have not tried yet - please port this mod first
+    validations:
+      required: true
+  - type: input
+    id: stack
+    attributes:
+      label: Game build, ScriptHookV and ScriptHookVDotNet Enhanced versions
+      placeholder: "GTA V Enhanced 1.0.xxxx, SHV Enhanced x.y, SHVDN Enhanced 3.9.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did and what you saw
+      description: Controls you pressed, what happened, FPS before/after.
+  - type: textarea
+    id: log
+    attributes:
+      label: Logs
+      description: The mod's own log and the end of ScriptHookVDotNet.log (or the compiler output).
+      render: text
+  - type: textarea
+    id: diff
+    attributes:
+      label: Your changes (optional)
+      description: Paste the diff, or link your fork / pull request.
+      render: diff
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: Story mode only (script mods must never be used in GTA Online)
+          required: true

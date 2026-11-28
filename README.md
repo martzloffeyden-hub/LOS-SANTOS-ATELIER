@@ -234,7 +234,7 @@ All default bindings in one place, so you can combine mods without collisions:
 | Transit LS | supported | blocked by GTA.Blip.Create, GTA.Ped.Create, GTA.Ped.CreateRandom, GTA.Vehicle.Create |
 | LiDAR V | supported | experimental DirectX 12 build (v1.2.0-enhanced-exp.1) |
 
-Most Enhanced blockers are the same few APIs (`Ped.Create`, `Vehicle.Create`, `Prop.Create`, `GTA.Input`) that ScriptHookVDotNet Enhanced does not expose yet; a shared shim over the native spawn functions would unlock most of the list. Every PC owner of GTA V Enhanced also owns Legacy, where the script-mod ecosystem lives.
+The Enhanced blockers come down to a few APIs that the two ScriptHookVDotNet branches name differently (`Ped.Create` vs `World.CreatePed`, `GTA.Input` vs `Game.IsControl*`). A ready, compiled fix, a ten-minute test protocol and an AI prompt are in **[docs/ENHANCED_PORTING.md](docs/ENHANCED_PORTING.md)**: if you play Enhanced, you can port and test any mod yourself, and every working port is merged and credited.
 
 ## Install several at once
 
